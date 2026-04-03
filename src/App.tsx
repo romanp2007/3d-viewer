@@ -1,34 +1,50 @@
-import { ConfigDebugPanel } from './components/ui/ConfigDebugPanel'
-import './App.css'
+import { Suspense } from 'react';
+import { ConfigDebugPanel } from './components/ui/ConfigDebugPanel';
+import { SceneCanvas } from './components/scene/SceneCanvas';
+import { ChairPlaceholder } from './components/scene/ChairPlaceholder';
+import './App.css';
 
 function App() {
   return (
     <>
+      {/* Debug панель (слева) */}
       <ConfigDebugPanel />
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        flexDirection: 'column',
-        gap: '20px',
-        textAlign: 'center',
-        padding: '20px'
-      }}>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 700 }}>
-          3D Chair Configurator
-        </h1>
-        <p style={{ fontSize: '1.2rem', color: '#666', maxWidth: '600px' }}>
-          <strong>Этап 2 завершён:</strong> Zustand-стор создан и работает!
-        </p>
-        <p style={{ fontSize: '1rem', color: '#888' }}>
-          Используйте панель слева для тестирования управления состоянием.
-          <br />
-          Следующий этап: создание 3D-сцены с React Three Fiber.
-        </p>
+
+      {/* 3D Canvas (на весь экран) */}
+      <div style={{ width: '100vw', height: '100vh' }}>
+        <SceneCanvas>
+          <Suspense fallback={null}>
+            <ChairPlaceholder />
+          </Suspense>
+        </SceneCanvas>
+      </div>
+
+      {/* Инструкции (правый нижний угол) */}
+      <div
+        style={{
+          position: 'fixed',
+          bottom: '20px',
+          right: '20px',
+          background: 'rgba(255, 255, 255, 0.9)',
+          backdropFilter: 'blur(10px)',
+          padding: '16px 20px',
+          borderRadius: '12px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+          maxWidth: '300px',
+          fontSize: '13px',
+          color: '#666',
+        }}
+      >
+        <strong style={{ color: '#333' }}>💡 Управление:</strong>
+        <br />
+        🖱️ Вращение: левая кнопка мыши
+        <br />
+        🔍 Зум: колёсико мыши
+        <br />
+        📱 Touch: работает на мобильных
       </div>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
