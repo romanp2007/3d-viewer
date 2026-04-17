@@ -13,12 +13,16 @@ export function ConfigDebugPanel() {
     legColor,
     armrests,
     backStyle,
+    useRealModel,
+    modelPath,
     setSeatColor,
     setSeatMaterial,
     setLegStyle,
     setLegColor,
     toggleArmrests,
     setBackStyle,
+    toggleRealModel,
+    setModelPath,
     resetConfig,
   } = useConfigStore();
 
@@ -37,6 +41,8 @@ export function ConfigDebugPanel() {
               legColor,
               armrests,
               backStyle,
+              useRealModel,
+              modelPath: modelPath || '(not set)',
             },
             null,
             2
@@ -95,6 +101,41 @@ export function ConfigDebugPanel() {
             />
             <span className="color-value">{legColor}</span>
           </label>
+        </div>
+      </div>
+
+      <div className="debug-section">
+        <h3>📦 3D Model:</h3>
+        <div className="controls">
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={useRealModel}
+              onChange={toggleRealModel}
+            />
+            Use Real Model (GLB)
+          </label>
+
+          <label>
+            Model Path:
+            <input
+              type="text"
+              value={modelPath}
+              onChange={(e) => setModelPath(e.target.value)}
+              placeholder="/src/assets/models/chair.glb"
+              disabled={!useRealModel}
+              style={{
+                padding: '8px',
+                border: '2px solid #ddd',
+                borderRadius: '6px',
+                fontSize: '12px',
+                width: '100%',
+              }}
+            />
+          </label>
+          <div style={{ fontSize: '11px', color: '#888', marginTop: '-6px' }}>
+            ℹ️ See src/assets/models/README.md for instructions
+          </div>
         </div>
       </div>
 

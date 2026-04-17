@@ -1,48 +1,77 @@
-import { Suspense } from 'react';
-import { ConfigDebugPanel } from './components/ui/ConfigDebugPanel';
+import { Suspense, useCallback, useRef, useState } from 'react';
+import { Loader } from '@react-three/drei';
+import { ConfigPanel } from './components/ui/ConfigPanel';
 import { SceneCanvas } from './components/scene/SceneCanvas';
 import { ChairPlaceholder } from './components/scene/ChairPlaceholder';
+import { ChairModel } from './components/scene/ChairModel';
+import { useConfigStore } from './store/useConfigStore';
 import './App.css';
 
 function App() {
+  const { useRealModel, modelPath } = useConfigStore();
+
+  // Ref на функцию получения canvas — передаётся из SceneCanvas через ScreenshotCapture
+  const getCanvasRef = useRef<(() => HTMLCanvasElement) | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const handleScreenshotReady = useCallback(
+    (getCanvas: () => HTMLCanvasElement) => {
+      getCanvasRef.current = getCanvas;
+    },
+    []
+  );
+
+  const handleSaveScreenshot = useCallback(() => {
+    if (!getCanvasRef.current) return;
+    setSaving(true);
+
+    // Небольшая задержка, чтобы успел отрендериться текущий кадр
+    requestAnimationFrame(() => {
+      const canvas = getCanvasRef.current!();
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `chair-${Date.now()}.png`;
+      link.href = dataUrl;
+      link.click();
+      setSaving(false);
+    });
+  }, []);
+
   return (
     <>
-      {/* Debug панель (слева) */}
-      <ConfigDebugPanel />
+      {/* UI-панель конфигуратора */}
+      <ConfigPanel onSaveScreenshot={handleSaveScreenshot} savingScreenshot={saving} />
 
-      {/* 3D Canvas (на весь экран) */}
-      <div style={{ width: '100vw', height: '100vh' }}>
-        <SceneCanvas>
+      {/* 3D Canvas */}
+      <div className="scene-wrapper">
+        <SceneCanvas onScreenshotReady={handleScreenshotReady}>
           <Suspense fallback={null}>
-            <ChairPlaceholder />
+            {useRealModel && modelPath ? (
+              <ChairModel modelPath={modelPath} />
+            ) : (
+              <ChairPlaceholder />
+            )}
           </Suspense>
         </SceneCanvas>
       </div>
 
-      {/* Инструкции (правый нижний угол) */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: '20px',
-          right: '20px',
-          background: 'rgba(255, 255, 255, 0.9)',
-          backdropFilter: 'blur(10px)',
-          padding: '16px 20px',
-          borderRadius: '12px',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-          maxWidth: '300px',
-          fontSize: '13px',
-          color: '#666',
-        }}
-      >
-        <strong style={{ color: '#333' }}>💡 Управление:</strong>
-        <br />
-        🖱️ Вращение: левая кнопка мыши
-        <br />
-        🔍 Зум: колёсико мыши
-        <br />
-        📱 Touch: работает на мобильных
+      {/* Подсказка по управлению камерой */}
+      <div className="camera-hint">
+        <span>🖱️ Вращение</span>
+        <span>·</span>
+        <span>🔍 Зум</span>
+        <span>·</span>
+        <span>📱 Touch</span>
       </div>
+
+      {/* Прогресс-бар загрузки GLB-моделей */}
+      <Loader
+        containerStyles={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)' }}
+        innerStyles={{ background: '#fff', borderRadius: 4 }}
+        barStyles={{ background: '#111', borderRadius: 4 }}
+        dataStyles={{ color: '#fff', fontSize: 12, fontFamily: 'system-ui, sans-serif' }}
+        dataInterpolation={(p) => `Загрузка модели… ${p.toFixed(0)}%`}
+      />
     </>
   );
 }

@@ -21,6 +21,10 @@ export interface ConfigState {
   armrests: boolean;
   // Высота спинки
   backStyle: BackStyle;
+  // Использовать реальную 3D-модель (вместо placeholder)
+  useRealModel: boolean;
+  // Путь к 3D-модели
+  modelPath: string;
 }
 
 // Экшены для изменения состояния
@@ -31,6 +35,8 @@ export interface ConfigActions {
   setLegColor: (color: string) => void;
   toggleArmrests: () => void;
   setBackStyle: (style: BackStyle) => void;
+  toggleRealModel: () => void;
+  setModelPath: (path: string) => void;
   resetConfig: () => void;
 }
 

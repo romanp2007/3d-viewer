@@ -229,10 +229,282 @@
 - ✅ Подлокотники показываются/скрываются
 - ✅ Высота спинки изменяется
 
-### 📋 Следующий этап
-**Этап 4: 3D-модель кресла и PBR-материалы** — поиск и интеграция реальной .glb модели кресла, настройка PBR-материалов с текстурами.
+---
 
-Файлы:
-- `src/components/scene/ChairModel.tsx` — замена ChairPlaceholder
-- `src/assets/models/chair.glb` — 3D-модель
-- `src/assets/textures/` — PBR-текстуры (если нужны)
+## 2026-03-31 — Этап 4: Инфраструктура для 3D-моделей
+
+### ✅ Выполнено
+
+#### 1. Компонент ChairModel.tsx
+Создан файл `src/components/scene/ChairModel.tsx` — универсальный компонент для загрузки GLB-моделей:
+
+**Возможности:**
+- Загрузка любой GLB/GLTF модели через `useGLTF` из drei
+- Автоматическое применение материалов из Zustand-стора
+- Умное определение типа mesh'а по названию:
+  - Сиденье/спинка: "seat", "back", "cushion", "armrest"
+  - Каркас/ножки: "leg", "frame", "base"
+- Реактивное обновление цветов и PBR-параметров
+- Поддержка preload для оптимизации
+- Fallback на wireframe если модель не загружена
+
+**Применение материалов:**
+- Для сиденья: roughness/metalness зависят от seatMaterial (leather/fabric/velvet)
+- Для ножек: параметры зависят от legStyle (wooden/metal/chrome)
+- Цвета применяются из seatColor и legColor
+- Подлокотники скрываются/показываются по флагу armrests
+
+#### 2. README с инструкциями
+Создан файл `src/assets/models/README.md` — подробное руководство:
+
+**Содержание:**
+- Список рекомендуемых источников бесплатных моделей (Sketchfab, Poly Haven, CGTrader)
+- Пошаговая инструкция по добавлению модели в проект
+- Требования к модели (формат, размер, полигоны, лицензия)
+- Гайд по именованию mesh'ей для автоматического применения материалов
+- Советы по оптимизации (уменьшение полигонов, сжатие текстур, экспорт)
+- Примеры решения распространённых проблем (масштаб, позиция, поворот)
+- Ссылки на дополнительные ресурсы
+
+#### 3. Расширение Zustand-стора
+Обновлены `src/types/config.ts` и `src/store/useConfigStore.ts`:
+
+**Новые поля состояния:**
+- `useRealModel: boolean` — переключатель между placeholder и реальной моделью (default: false)
+- `modelPath: string` — путь к GLB-файлу (default: пустая строка)
+
+**Новые экшены:**
+- `toggleRealModel()` — переключить использование реальной модели
+- `setModelPath(path)` — установить путь к модели
+
+#### 4. Обновление ConfigDebugPanel
+Расширен `src/components/ui/ConfigDebugPanel.tsx`:
+
+**Новая секция "3D Model":**
+- Чекбокс "Use Real Model (GLB)" — включить/выключить реальную модель
+- Текстовое поле "Model Path" — ввод пути к GLB-файлу
+- Подсказка со ссылкой на README
+- Поле неактивно, если чекбокс не включён
+
+**JSON-превью:**
+- Добавлены поля useRealModel и modelPath в отображение состояния
+
+#### 5. Условный рендеринг в App.tsx
+Обновлён `src/App.tsx`:
+
+**Логика:**
+```tsx
+{useRealModel && modelPath ? (
+  <ChairModel modelPath={modelPath} />
+) : (
+  <ChairPlaceholder />
+)}
+```
+
+- Если useRealModel=true И modelPath заполнен → рендерится ChairModel
+- Иначе → рендерится ChairPlaceholder (геометрические примитивы)
+
+### ✅ Проверка работоспособности
+- ✅ TypeScript компиляция без ошибок
+- ✅ ChairModel готов к загрузке любых GLB-моделей
+- ✅ Переключатель в ConfigDebugPanel работает
+- ✅ ChairPlaceholder используется по умолчанию
+- ✅ Инфраструктура готова — нужно только добавить модель
+
+### 🎯 Как использовать
+
+**Для тестирования с реальной моделью:**
+
+1. Скачайте бесплатную GLB-модель кресла (см. `src/assets/models/README.md`)
+2. Поместите файл в `src/assets/models/chair.glb`
+3. В приложении:
+   - Включите чекбокс "Use Real Model (GLB)"
+   - Введите путь: `/src/assets/models/chair.glb`
+4. Модель загрузится и будет реагировать на параметры из конфигуратора!
+
+**Текущий режим:** ChairPlaceholder (примитивы) — полностью функционален, готов для демонстрации концепта.
+
+---
+
+## 2026-04-13 — Этап 5: UI-панель конфигуратора
+
+### ✅ Выполнено
+
+#### 1. ColorPicker — палитра цветов
+`src/components/ui/ColorPicker.tsx` + `ColorPicker.css`
+- 20 пресетных цветов (нейтральные, тёплые, холодные, акцентные)
+- Кнопка `+` для произвольного цвета через нативный color picker
+- Отображение HEX + цветной квадрат активного цвета
+- Анимация активного свота (scale + double ring)
+
+#### 2. MaterialSelector — выбор материала
+`src/components/ui/MaterialSelector.tsx` + `MaterialSelector.css`
+- Карточки: Кожа / Ткань / Велюр с описанием
+- Превью цвета с CSS-имитацией roughness
+- Анимация выбора (translateX + border + shadow)
+
+#### 3. LegStyleSelector — выбор ножек
+`src/components/ui/LegStyleSelector.tsx` + `LegStyleSelector.css`
+- Карточки: Дерево 🪵 / Металл ⚙️ / Хром ✨
+- Иконка + название + описание + галочка у активного
+
+#### 4. ToggleOption — кастомный переключатель
+`src/components/ui/ToggleOption.tsx` + `ToggleOption.css`
+- Анимированный iOS-style toggle
+- Используется для: высота спинки, подлокотники
+
+#### 5. ConfigPanel — главная панель
+`src/components/ui/ConfigPanel.tsx` + `ConfigPanel.css`
+- Glassmorphism: `backdrop-filter: blur(20px)`
+- Секции: «Сиденье» и «Ножки»
+- Цветная точка в заголовке секции = текущий цвет
+- Кнопка Reset в футере
+- Мобильная адаптация: панель снизу с горизонтальным скроллом
+
+#### 6. Обновление App.tsx + App.css
+- ConfigDebugPanel → ConfigPanel
+- `.scene-wrapper` сдвигает canvas на 300px от панели
+- `.camera-hint` — компактная подсказка по управлению
+
+### ✅ Проверка работоспособности
+- ✅ TypeScript без ошибок
+- ✅ Панель с glassmorphism отображается поверх canvas
+- ✅ ColorPicker: смена цвета мгновенно отражается в 3D
+- ✅ MaterialSelector: меняет PBR-параметры модели
+- ✅ LegStyleSelector: меняет материал ножек
+- ✅ Toggles: подлокотники и спинка работают
+- ✅ Reset возвращает к дефолту
+
+---
+
+## 2026-04-13 — Этапы 6–7: Анимации переходов + Скриншот/экспорт
+
+### ✅ Этап 6: Синхронизация UI ↔ 3D (плавные анимации)
+
+#### ChairPlaceholder — переписан с анимациями
+`src/components/scene/ChairPlaceholder.tsx`
+
+**Механизм:**
+- `useRef<MeshStandardMaterial>` для материалов (не пересоздаются при ре-рендере)
+- `useRef<Mesh>` для спинки, подлокотников
+- `useFrame` запускается каждый кадр (~60fps)
+- `Color.lerp(target, 0.08)` — плавная интерполяция цвета
+- `MathUtils.lerp(current, target, 0.08)` — плавный roughness/metalness
+- Высота спинки — анимация `scale.y` + `position.y` через lerp
+- Подлокотники — плавное появление/исчезновение через `scale.xyz` (0.001 → 1)
+
+**Результат:** все изменения в UI плавно «перетекают» в 3D без резких скачков
+
+### ✅ Этап 7: Скриншот/экспорт
+
+#### ScreenshotCapture
+`src/components/scene/ScreenshotCapture.tsx`
+
+- Невидимый компонент внутри Canvas
+- Через `useThree()` получает `gl.domElement`
+- Передаёт getter-функцию наружу через callback `onReady`
+
+#### Обновление SceneCanvas
+`src/components/scene/SceneCanvas.tsx`
+
+- Добавлен проп `onScreenshotReady`
+- **Критично:** добавлен флаг `preserveDrawingBuffer: true` в gl — без него `toDataURL()` возвращает пустой canvas
+- Рендерит `<ScreenshotCapture>` внутри Canvas
+
+#### Кнопка «Сохранить скриншот» в ConfigPanel
+`src/components/ui/ConfigPanel.tsx`, `ConfigPanel.css`
+
+- Пропсы: `onSaveScreenshot`, `savingScreenshot`
+- Тёмная кнопка «📸 Сохранить скриншот» в футере
+- Во время сохранения: «⏳ Сохраняем…» + disabled
+- После клика: `requestAnimationFrame` → `canvas.toDataURL('image/png')` → скачивание `chair-{timestamp}.png`
+
+#### Оркестровка в App.tsx
+- `useRef` для getter-функции canvas
+- `useCallback` для `handleSaveScreenshot` — создаётся один раз
+- Передаётся в `SceneCanvas.onScreenshotReady` и `ConfigPanel.onSaveScreenshot`
+
+### ✅ Проверка работоспособности
+- ✅ TypeScript без ошибок
+- ✅ Смена цвета в ColorPicker → плавный переход (~0.5s) в 3D
+- ✅ Смена материала → плавное изменение roughness/metalness
+- ✅ Высота спинки → плавная анимация
+- ✅ Подлокотники → плавное появление/исчезновение
+- ✅ «📸 Сохранить скриншот» → скачивает chair-{timestamp}.png
+- ✅ preserveDrawingBuffer обеспечивает корректный захват кадра
+
+---
+
+## 2026-04-14 — Этапы 8–10: Оптимизация + Полировка
+
+### ✅ Этап 8: Оптимизация
+
+#### ChairPlaceholder — инстансинг ножек и общие материалы
+`src/components/scene/ChairPlaceholder.tsx` переписан:
+
+**Общие материалы через `useMemo`:**
+- `seatMat` — один экземпляр `MeshStandardMaterial` для сиденья, спинки и обоих подлокотников (раньше каждый mesh создавал свой материал)
+- `legMat` — один экземпляр для всех ножек
+- `legGeo` — одна геометрия `CylinderGeometry` для всех ножек
+- Все три освобождаются через `useEffect` cleanup (`material.dispose()`, `geometry.dispose()`)
+
+**Инстансинг ножек (`<Instances>` из drei):**
+- Заменяет 4 отдельных `<mesh>` с `<cylinderGeometry>` на `<Instances geometry={legGeo} material={legMat}>`
+- 4 `<Instance>` внутри — один draw call вместо четырёх
+- `castShadow` на уровне `<Instances>`
+
+**Fade-in при монтировании:**
+- Начальный scale группы `0.01`
+- В `useFrame` через `MathUtils.lerp(scale, 1, 0.05)` плавно разворачивается до полного размера
+
+**Исправление анимации спинки и подлокотников:**
+- Ранее спинка использовала собственный `<meshStandardMaterial>` без ссылки — не анимировалась
+- Теперь все mesh'и используют общий `seatMat`, lerp работает для всех элементов корпуса
+
+#### ChairModel — исправлен условный вызов хука
+`src/components/scene/ChairModel.tsx`:
+
+- Удалён условный вызов `useGLTF(modelPath)` (`const gltf = modelPath ? useGLTF(…) : null`) — нарушение Rules of Hooks
+- Хук всегда вызывается; компонент рендерится только когда `modelPath` непустой (проверка в `App.tsx`)
+- `modelPath` стал обязательным пропом (не `?`)
+- Экспортирована статическая функция `ChairModel.preload(path)` для предзагрузки
+
+#### Vite build оптимизация
+`vite.config.ts`:
+
+- `manualChunks`: Three.js + R3F + drei → `three-vendor`, React + ReactDOM → `react-vendor`
+- `chunkSizeWarningLimit: 1500` — убирает ложное предупреждение о размере Three.js
+
+### ✅ Этап 9: Мобильная адаптация
+
+Реализовано в рамках предыдущих этапов (CSS @media, OrbitControls touch):
+- Панель переезжает вниз на `max-height: 55vh` с `border-radius: 20px 20px 0 0`
+- Горизонтальный скролл секций внутри панели
+- Drag handle (`::before` псевдоэлемент)
+- Camera hint скрывается на мобильных
+- Touch-управление через OrbitControls из drei (автоматически)
+- DPR clamp `[1, 2]` для производительности на retina
+
+### ✅ Этап 10: Финальная полировка
+
+#### `<Loader>` из drei — прогресс-бар загрузки
+`src/App.tsx`:
+
+- Добавлен `<Loader>` из `@react-three/drei` вне Canvas
+- Кастомные стили: полупрозрачный фон с blur, белый прогресс-бар
+- Текст «Загрузка модели… X%» при загрузке GLB
+- Активен только при использовании реальной модели + Suspense
+
+#### index.html — метаданные
+- Тайтл: «3D Конфигуратор кресла» (вместо «temp-project»)
+- `lang="ru"` на `<html>`
+- `<meta name="description">` с описанием приложения
+
+### ✅ Итоговая проверка
+- ✅ TypeScript компиляция без ошибок
+- ✅ ChairPlaceholder: 1 draw call для ножек, анимация fade-in при загрузке
+- ✅ Анимация цвета/материала работает для всех элементов корпуса (включая спинку)
+- ✅ ChairModel загружается без нарушения Rules of Hooks
+- ✅ Loader отображается при загрузке GLB-модели
+- ✅ Vite build разбивает бандл на vendor-чанки
+- ✅ Title и meta корректны

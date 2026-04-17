@@ -1,58 +1,51 @@
+import { useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Lighting } from './Lighting';
 import { Floor } from './Floor';
+import { ScreenshotCapture } from './ScreenshotCapture';
+
+interface SceneCanvasProps {
+  children?: React.ReactNode;
+  onScreenshotReady?: (getCanvas: () => HTMLCanvasElement) => void;
+}
 
 /**
  * Главный компонент 3D-сцены
- *
- * Содержит:
- * - Canvas (React Three Fiber) с настройками рендеринга
- * - Камеру с оптимальным FOV и позицией
- * - OrbitControls для вращения (поддерживает touch)
- * - Освещение и пол
- * - Слот для children (модель кресла)
  */
-export function SceneCanvas({ children }: { children?: React.ReactNode }) {
+export function SceneCanvas({ children, onScreenshotReady }: SceneCanvasProps) {
+  const handleReady = useCallback(
+    (getCanvas: () => HTMLCanvasElement) => {
+      onScreenshotReady?.(getCanvas);
+    },
+    [onScreenshotReady]
+  );
+
   return (
     <Canvas
-      camera={{
-        position: [3, 2, 5],
-        fov: 45,
-        near: 0.1,
-        far: 100,
-      }}
+      camera={{ position: [3, 2, 5], fov: 45, near: 0.1, far: 100 }}
       shadows
-      dpr={[1, 2]} // devicePixelRatio clamp для производительности
-      gl={{
-        antialias: true,
-        alpha: true,
-      }}
+      dpr={[1, 2]}
+      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
       style={{
         width: '100%',
         height: '100%',
         background: 'linear-gradient(to bottom, #e0e7ff 0%, #ffffff 100%)',
       }}
     >
-      {/* Освещение (Environment + directional + ambient + point) */}
       <Lighting />
-
-      {/* Пол с мягкими тенями */}
       <Floor />
-
-      {/* OrbitControls для вращения камеры (touch-совместимо) */}
       <OrbitControls
-        enablePan={false} // Отключаем панорамирование (только вращение и зум)
-        enableDamping // Плавное движение с инерцией
+        enablePan={false}
+        enableDamping
         dampingFactor={0.05}
-        minDistance={2} // Минимальное приближение
-        maxDistance={10} // Максимальное удаление
-        minPolarAngle={Math.PI / 6} // Ограничение по вертикали (не даем камере уйти под пол)
+        minDistance={2}
+        maxDistance={10}
+        minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2}
-        target={[0, 0.5, 0]} // Точка фокуса (центр кресла)
+        target={[0, 0.5, 0]}
       />
-
-      {/* Модель кресла (или другой контент) */}
+      <ScreenshotCapture onReady={handleReady} />
       {children}
     </Canvas>
   );

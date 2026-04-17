@@ -9,6 +9,8 @@ const DEFAULT_CONFIG = {
   legColor: '#654321',       // Темно-коричневый (дерево)
   armrests: true,
   backStyle: 'high' as BackStyle,
+  useRealModel: false,       // Пока используем placeholder
+  modelPath: '',             // Путь к модели (пусто = модель не загружена)
 };
 
 /**
@@ -37,6 +39,10 @@ export const useConfigStore = create<ConfigStore>((set) => ({
   toggleArmrests: () => set((state) => ({ armrests: !state.armrests })),
 
   setBackStyle: (style: BackStyle) => set({ backStyle: style }),
+
+  toggleRealModel: () => set((state) => ({ useRealModel: !state.useRealModel })),
+
+  setModelPath: (path: string) => set({ modelPath: path }),
 
   resetConfig: () => set(DEFAULT_CONFIG),
 }));
