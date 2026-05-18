@@ -17,6 +17,8 @@ export interface ConfigState {
   legStyle: LegStyle;
   // Цвет ножек (hex-код)
   legColor: string;
+  // Цвет базы/каркаса (hex-код)
+  baseColor: string;
   // Наличие подлокотников
   armrests: boolean;
   // Высота спинки
@@ -33,6 +35,7 @@ export interface ConfigActions {
   setSeatMaterial: (material: SeatMaterial) => void;
   setLegStyle: (style: LegStyle) => void;
   setLegColor: (color: string) => void;
+  setBaseColor: (color: string) => void;
   toggleArmrests: () => void;
   setBackStyle: (style: BackStyle) => void;
   toggleRealModel: () => void;

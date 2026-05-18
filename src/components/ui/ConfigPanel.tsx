@@ -16,12 +16,14 @@ export function ConfigPanel({ onSaveScreenshot, savingScreenshot }: ConfigPanelP
     seatMaterial,
     legStyle,
     legColor,
+    baseColor,
     armrests,
     backStyle,
     setSeatColor,
     setSeatMaterial,
     setLegStyle,
     setLegColor,
+    setBaseColor,
     toggleArmrests,
     setBackStyle,
     resetConfig,
@@ -103,9 +105,17 @@ export function ConfigPanel({ onSaveScreenshot, savingScreenshot }: ConfigPanelP
 
           <div className="config-section__field">
             <ColorPicker
-              label="Цвет"
+              label="Цвет ножек"
               value={legColor}
               onChange={setLegColor}
+            />
+          </div>
+
+          <div className="config-section__field">
+            <ColorPicker
+              label="Цвет базы"
+              value={baseColor}
+              onChange={setBaseColor}
             />
           </div>
         </section>

@@ -5,7 +5,10 @@ import { SceneCanvas } from './components/scene/SceneCanvas';
 import { ChairPlaceholder } from './components/scene/ChairPlaceholder';
 import { ChairModel } from './components/scene/ChairModel';
 import { useConfigStore } from './store/useConfigStore';
+import { useGLTF } from '@react-three/drei';
 import './App.css';
+
+useGLTF.preload('/models/OfficeChair.glb');
 
 function App() {
   const { useRealModel, modelPath } = useConfigStore();

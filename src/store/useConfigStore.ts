@@ -7,10 +7,11 @@ const DEFAULT_CONFIG = {
   seatMaterial: 'leather' as SeatMaterial,
   legStyle: 'wooden' as LegStyle,
   legColor: '#654321',       // Темно-коричневый (дерево)
+  baseColor: '#1a1a1a',      // Тёмный (каркас/база)
   armrests: true,
   backStyle: 'high' as BackStyle,
-  useRealModel: false,       // Пока используем placeholder
-  modelPath: '',             // Путь к модели (пусто = модель не загружена)
+  useRealModel: true,
+  modelPath: '/models/OfficeChair.glb',
 };
 
 /**
@@ -35,6 +36,8 @@ export const useConfigStore = create<ConfigStore>((set) => ({
   setLegStyle: (style: LegStyle) => set({ legStyle: style }),
 
   setLegColor: (color: string) => set({ legColor: color }),
+
+  setBaseColor: (color: string) => set({ baseColor: color }),
 
   toggleArmrests: () => set((state) => ({ armrests: !state.armrests })),
 
